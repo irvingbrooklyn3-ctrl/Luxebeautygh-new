@@ -1,0 +1,236 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Explore luxury men's, women's and unisex fragrances at LUXE BEAUTY GH.">
+  <title>Shop Perfumes | LUXE BEAUTY GH</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .shop-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 45px 20px;
+    }
+    .shop-heading {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .shop-heading h1 {
+      font-size: 2.5rem;
+      color: #c9a44c;
+    }
+    .shop-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      margin-bottom: 30px;
+    }
+    .shop-controls input,
+    .shop-controls select {
+      padding: 13px;
+      border: 1px solid #c9a44c;
+      border-radius: 5px;
+      min-width: 180px;
+      background: #111;
+      color: white;
+    }
+    .shop-status {
+      text-align: center;
+      margin: 20px 0;
+      color: #c9a44c;
+    }
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 22px;
+    }
+    .shop-card {
+      background: #151515;
+      border: 1px solid #333;
+      border-radius: 8px;
+      overflow: hidden;
+      padding-bottom: 18px;
+    }
+    .shop-card img {
+      width: 100%;
+      height: 230px;
+      object-fit: cover;
+      background: #222;
+    }
+    .shop-card-info {
+      padding: 14px;
+    }
+    .shop-card-info p {
+      color: #bbb;
+      margin: 7px 0;
+    }
+    .shop-card-info h3 {
+      color: #fff;
+      margin: 8px 0;
+    }
+    .shop-price {
+      color: #c9a44c !important;
+      font-weight: bold;
+    }
+    .shop-card button {
+      margin-top: 10px;
+      width: 100%;
+      padding: 12px;
+      border: none;
+      background: #c9a44c;
+      color: #111;
+      font-weight: bold;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .shop-nav {
+      padding: 18px 20px;
+      background: #080808;
+      border-bottom: 1px solid #c9a44c;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .shop-nav a {
+      color: #c9a44c;
+      text-decoration: none;
+      margin-right: 15px;
+    }
+    .shop-nav strong {
+      color: white;
+      letter-spacing: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="shop-nav">
+    <a href="index.html"><strong>LUXE BEAUTY GH</strong></a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="cart.html">Cart (<span id="cartCount">0</span>)</a>
+      <a href="about.html">Our Story</a>
+    </nav>
+  </header>
+
+  <main class="shop-container">
+    <div class="shop-heading">
+      <h1>Discover Your Signature Scent</h1>
+      <p>Explore our collection of luxury fragrances.</p>
+    </div>
+
+    <div class="shop-controls">
+      <input type="search" id="shopSearch" placeholder="Search perfumes...">
+
+      <select id="categoryFilter">
+        <option value="All">All Collections</option>
+        <option value="Men">Men</option>
+        <option value="Women">Women</option>
+        <option value="Unisex">Unisex</option>
+      </select>
+
+      <select id="brandFilter">
+        <option value="All">All Brands</option>
+      </select>
+    </div>
+
+    <p class="shop-status" id="shopStatus">Loading perfumes...</p>
+    <div class="shop-grid" id="shopProducts"></div>
+  </main>
+
+  <script src="script.js"></script>
+  <script>
+    let shopCatalogue = [];
+
+    const shopGrid = document.getElementById("shopProducts");
+    const shopStatus = document.getElementById("shopStatus");
+    const shopSearch = document.getElementById("shopSearch");
+    const categoryFilter = document.getElementById("categoryFilter");
+    const brandFilter = document.getElementById("brandFilter");
+
+    function displayShopProducts() {
+      const search = shopSearch.value.toLowerCase();
+      const category = categoryFilter.value;
+      const brand = brandFilter.value;
+
+      const filtered = shopCatalogue.filter(product => {
+        const matchesSearch =
+          product.name.toLowerCase().includes(search) ||
+          product.brand.toLowerCase().includes(search);
+
+        const matchesCategory =
+          category === "All" || product.category === category;
+
+        const matchesBrand =
+          brand === "All" || product.brand === brand;
+
+        return matchesSearch && matchesCategory && matchesBrand;
+      });
+
+      shopStatus.textContent =
+        filtered.length + " perfumes found";
+
+      shopGrid.innerHTML = filtered.map(product => `
+        <article class="shop-card">
+          <img src="${product.image}" alt="${product.name}"
+               onerror="this.src='https://placehold.co/500x500/151515/c9a44c?text=LUXE+BEAUTY+GH'">
+          <div class="shop-card-info">
+            <p>${product.brand} · ${product.category}</p>
+            <h3>${product.name}</h3>
+            <p>${product.description}</p>
+            <p class="shop-price">
+              GH₵${Number(product.retailPrice).toFixed(2)}
+            </p>
+            <button onclick="addToCart(${product.id})">
+              Add to Cart
+            </button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    async function loadShopCatalogue() {
+      try {
+        const response = await fetch("products.json");
+
+        if (!response.ok) {
+          throw new Error("Could not load products.");
+        }
+
+        shopCatalogue = await response.json();
+
+        const brands = [...new Set(shopCatalogue.map(p => p.brand))].sort();
+
+        brandFilter.innerHTML =
+          '<option value="All">All Brands</option>' +
+          brands.map(brand =>
+            `<option value="${brand}">${brand}</option>`
+          ).join("");
+
+        const params = new URLSearchParams(window.location.search);
+        const requestedCategory = params.get("category");
+
+        if (["Men", "Women", "Unisex"].includes(requestedCategory)) {
+          categoryFilter.value = requestedCategory;
+        }
+
+        displayShopProducts();
+      } catch (error) {
+        shopStatus.textContent =
+          "Unable to load perfumes. Please refresh the page.";
+      }
+    }
+
+    shopSearch.addEventListener("input", displayShopProducts);
+    categoryFilter.addEventListener("change", displayShopProducts);
+    brandFilter.addEventListener("change", displayShopProducts);
+
+    loadShopCatalogue();
+  </script>
+</body>
+</html>
