@@ -1,0 +1,302 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Shopping Cart | LUXE BEAUTY GH</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body {
+      background: #080808;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+    .cart-header {
+      padding: 20px;
+      border-bottom: 1px solid #c9a44c;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+    .cart-header a {
+      color: #c9a44c;
+      text-decoration: none;
+    }
+    .cart-container {
+      max-width: 950px;
+      margin: 40px auto;
+      padding: 20px;
+    }
+    h1, h2 {
+      color: #c9a44c;
+    }
+    .cart-item {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      padding: 18px 0;
+      border-bottom: 1px solid #333;
+      flex-wrap: wrap;
+    }
+    .cart-item img {
+      width: 90px;
+      height: 90px;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+    .item-info {
+      flex: 1;
+      min-width: 150px;
+    }
+    .item-info h3 {
+      margin: 0 0 8px;
+    }
+    .item-info p {
+      color: #bbb;
+      margin: 5px 0;
+    }
+    .quantity-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .quantity-controls button,
+    .remove-button {
+      padding: 8px 12px;
+      cursor: pointer;
+      border: none;
+      border-radius: 4px;
+    }
+    .quantity-controls button {
+      background: #c9a44c;
+      color: #111;
+    }
+    .remove-button {
+      background: #772222;
+      color: white;
+    }
+    .cart-summary {
+      margin-top: 30px;
+      padding: 22px;
+      border: 1px solid #c9a44c;
+      border-radius: 8px;
+    }
+    .cart-summary p {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .cart-total {
+      color: #c9a44c;
+      font-size: 1.4rem;
+      font-weight: bold;
+    }
+    .checkout-button {
+      display: block;
+      width: 100%;
+      margin-top: 20px;
+      padding: 15px;
+      background: #c9a44c;
+      color: #111;
+      border: none;
+      border-radius: 5px;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .continue-shopping {
+      display: inline-block;
+      margin-top: 20px;
+      color: #c9a44c;
+    }
+    .empty-cart {
+      text-align: center;
+      padding: 45px 10px;
+      color: #bbb;
+    }
+    .customer-details {
+      margin-top: 25px;
+    }
+    .customer-details input,
+    .customer-details textarea {
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+      margin: 12px 0;
+      padding: 13px;
+      background: #171717;
+      color: white;
+      border: 1px solid #555;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+
+<header class="cart-header">
+  <a href="index.html"><strong>LUXE BEAUTY GH</strong></a>
+  <a href="shop.html">Continue Shopping</a>
+</header>
+
+<main class="cart-container">
+  <h1>Your Shopping Cart</h1>
+  <p>Review your selected fragrances before placing your order.</p>
+
+  <div id="cartItems"></div>
+
+  <section id="cartCheckout" style="display:none;">
+    <div class="cart-summary">
+      <h2>Order Summary</h2>
+      <p>
+        <span>Items</span>
+        <span id="itemCount">0</span>
+      </p>
+      <p class="cart-total">
+        <span>Total</span>
+        <span id="cartTotal">GH₵0.00</span>
+      </p>
+    </div>
+
+    <div class="customer-details">
+      <h2>Delivery Information</h2>
+      <input id="customerName" type="text" placeholder="Your full name" required>
+      <input id="customerPhone" type="tel" placeholder="Your phone number" required>
+      <textarea id="customerAddress" rows="3" placeholder="Delivery location or address" required></textarea>
+    </div>
+
+    <button class="checkout-button" onclick="checkoutWhatsApp()">
+      PLACE ORDER ON WHATSAPP
+    </button>
+  </section>
+
+  <a class="continue-shopping" href="shop.html">← Continue shopping</a>
+</main>
+
+<script>
+  const WHATSAPP_NUMBER = "233536405605";
+  let cart = JSON.parse(localStorage.getItem("luxeCart") || "[]");
+
+  const money = amount =>
+    "GH₵" + Number(amount).toFixed(2);
+
+  function saveCart() {
+    localStorage.setItem("luxeCart", JSON.stringify(cart));
+    renderCart();
+  }
+
+  function renderCart() {
+    const container = document.getElementById("cartItems");
+    const checkout = document.getElementById("cartCheckout");
+
+    if (!cart.length) {
+      container.innerHTML = `
+        <div class="empty-cart">
+          <h2>Your cart is empty</h2>
+          <p>You have not added any perfumes yet.</p>
+          <a href="shop.html" class="continue-shopping">
+            Explore our perfumes
+          </a>
+        </div>
+      `;
+      checkout.style.display = "none";
+      return;
+    }
+
+    checkout.style.display = "block";
+
+    container.innerHTML = cart.map((item, index) => `
+      <div class="cart-item">
+        <img src="${item.image || 'https://placehold.co/200x200/151515/c9a44c?text=LUXE'}"
+             alt="${item.name}"
+             onerror="this.src='https://placehold.co/200x200/151515/c9a44c?text=LUXE'">
+        <div class="item-info">
+          <h3>${item.name}</h3>
+          <p>${item.size || ""}</p>
+          <p>${money(item.retailPrice)} each</p>
+        </div>
+        <div class="quantity-controls">
+          <button onclick="changeQuantity(${index}, -1)">−</button>
+          <strong>${item.quantity}</strong>
+          <button onclick="changeQuantity(${index}, 1)">+</button>
+        </div>
+        <button class="remove-button" onclick="removeItem(${index})">
+          Remove
+        </button>
+      </div>
+    `).join("");
+
+    const total = cart.reduce(
+      (sum, item) => sum + Number(item.retailPrice) * Number(item.quantity),
+      0
+    );
+
+    const count = cart.reduce(
+      (sum, item) => sum + Number(item.quantity),
+      0
+    );
+
+    document.getElementById("itemCount").textContent = count;
+    document.getElementById("cartTotal").textContent = money(total);
+  }
+
+  function changeQuantity(index, amount) {
+    cart[index].quantity = Number(cart[index].quantity) + amount;
+
+    if (cart[index].quantity <= 0) {
+      cart.splice(index, 1);
+    }
+
+    saveCart();
+  }
+
+  function removeItem(index) {
+    cart.splice(index, 1);
+    saveCart();
+  }
+
+  function checkoutWhatsApp() {
+    if (!cart.length) return;
+
+    const name = document.getElementById("customerName").value.trim();
+    const phone = document.getElementById("customerPhone").value.trim();
+    const address = document.getElementById("customerAddress").value.trim();
+
+    if (!name || !phone || !address) {
+      alert("Please complete your delivery information.");
+      return;
+    }
+
+    const total = cart.reduce(
+      (sum, item) => sum + Number(item.retailPrice) * Number(item.quantity),
+      0
+    );
+
+    let message = "Hello LUXE BEAUTY GH! I want to place an order.\n\n";
+    message += "CUSTOMER DETAILS\n";
+    message += "Name: " + name + "\n";
+    message += "Phone: " + phone + "\n";
+    message += "Delivery location: " + address + "\n\n";
+    message += "ORDER DETAILS\n";
+
+    cart.forEach((item, index) => {
+      message += `${index + 1}. ${item.name}\n`;
+      message += `Quantity: ${item.quantity}\n`;
+      message += `Price: ${money(item.retailPrice)} each\n\n`;
+    });
+
+    message += "TOTAL: " + money(total);
+    message += "\n\nPlease confirm availability and delivery charges.";
+
+    const url = "https://wa.me/" + WHATSAPP_NUMBER +
+      "?text=" + encodeURIComponent(message);
+
+    window.open(url, "_blank");
+  }
+
+  renderCart();
+</script>
+
+</body>
+</html>
